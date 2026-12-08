@@ -27,8 +27,18 @@ jobs:
       run: |
         make test-with-coverage
 
+    - name: Record pull request number
+      run: |
+        if [ "${{ github.event_name }}" = "pull_request" ]; then
+          echo "${{ github.event.pull_request.number }}" > ./out/coverage/pr-number.txt
+        else
+          echo -n > ./out/coverage/pr-number.txt
+        fi
+
     - name: Upload coverage artifact
       uses: actions/upload-artifact@v7
       with:
         name: coverage
-        path: ./out/coverage/coverage.txt
+        path: |
+          ./out/coverage/coverage.txt
+          ./out/coverage/pr-number.txt
